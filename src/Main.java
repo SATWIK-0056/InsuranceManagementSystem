@@ -14,6 +14,9 @@ import policy.VehiclePolicy;
 import exceptions.InvalidCustomerException;
 import exceptions.InvalidPolicyException;
 
+import customer.Customer;
+import repository.CustomerRepository;
+
 public class Main {
 
     public static void main(String[] args) {
