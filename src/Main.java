@@ -1,4 +1,6 @@
 
+// Insurance Management System - Git Practice
+
 import java.util.Scanner;
 
 import customer.IndividualCustomer;
