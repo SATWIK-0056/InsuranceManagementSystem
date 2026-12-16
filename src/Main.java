@@ -3,6 +3,7 @@
 
 import java.util.Scanner;
 
+import customer.Customer;
 import customer.IndividualCustomer;
 import customer.BusinessCustomer;
 
@@ -11,17 +12,19 @@ import policy.HealthPolicy;
 import policy.LifePolicy;
 import policy.VehiclePolicy;
 
+import repository.CustomerRepository;
+
 import exceptions.InvalidCustomerException;
 import exceptions.InvalidPolicyException;
-
-import customer.Customer;
-import repository.CustomerRepository;
 
 public class Main {
 
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
+
+        // Create Customer Repository
+        CustomerRepository customerRepository = new CustomerRepository();
 
         try {
 
@@ -47,7 +50,7 @@ public class Main {
             System.out.print("Enter Email: ");
             String email = sc.nextLine();
 
-            Object customer;
+            Customer customer;
 
             if (customerChoice == 1) {
 
@@ -72,13 +75,20 @@ public class Main {
                 );
 
             } else {
+
                 System.out.println("Invalid customer choice!");
                 return;
             }
 
             System.out.println("\nCustomer created successfully!");
 
-            // 2. Select Policy Type
+            // 2. Add Customer to Repository
+
+            customerRepository.addCustomer(customer);
+
+            System.out.println("Customer added to repository successfully!");
+
+            // 3. Select Policy Type
 
             System.out.println("\nSelect Policy Type:");
             System.out.println("1. Health Insurance");
@@ -107,9 +117,7 @@ public class Main {
 
                 policy = new HealthPolicy(
                     policyNumber, premium, coverage,
-                    (customerChoice == 1)
-                        ? (customer.IndividualCustomer) customer
-                        : (customer.BusinessCustomer) customer,
+                    customer,
                     hospitalCoverage
                 );
 
@@ -120,9 +128,7 @@ public class Main {
 
                 policy = new LifePolicy(
                     policyNumber, premium, coverage,
-                    (customerChoice == 1)
-                        ? (customer.IndividualCustomer) customer
-                        : (customer.BusinessCustomer) customer,
+                    customer,
                     term
                 );
 
@@ -137,36 +143,71 @@ public class Main {
 
                 policy = new VehiclePolicy(
                     policyNumber, premium, coverage,
-                    (customerChoice == 1)
-                        ? (customer.IndividualCustomer) customer
-                        : (customer.BusinessCustomer) customer,
+                    customer,
                     vehicleType, registrationNumber
                 );
 
             } else {
+
                 System.out.println("Invalid policy choice!");
                 return;
             }
 
-            // 3. Display Details
+            // 4. Display Policy Details
 
             System.out.println("\n===== POLICY CREATED SUCCESSFULLY =====");
 
             policy.displayPolicyDetails();
             policy.calculatePremium();
 
+            // 5. Search Customer
+
+            System.out.println("\n===== CUSTOMER SEARCH =====");
+
+            System.out.print("Enter Customer ID to search: ");
+            int searchId = sc.nextInt();
+
+            Customer foundCustomer =
+                customerRepository.searchCustomer(searchId);
+
+            if (foundCustomer != null) {
+
+                System.out.println("\nCustomer Found!");
+
+                foundCustomer.displayDetails();
+
+            } else {
+
+                System.out.println("\nCustomer not found!");
+
+            }
+
+            // 6. Display All Customers
+
+            System.out.println("\n===== ALL REGISTERED CUSTOMERS =====");
+
+            customerRepository.displayAllCustomers();
+
         }
         catch (InvalidCustomerException e) {
+
             System.out.println("\nCustomer Error: " + e.getMessage());
+
         }
         catch (InvalidPolicyException e) {
+
             System.out.println("\nPolicy Error: " + e.getMessage());
+
         }
         catch (java.util.InputMismatchException e) {
+
             System.out.println("\nInput Error: Please enter the correct data type.");
+
         }
         finally {
+
             sc.close();
+
         }
     }
 }
